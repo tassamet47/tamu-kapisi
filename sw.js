@@ -1,5 +1,5 @@
-const CACHE='tamu-kapisi-v1';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','lib/three.module.min.js','js/ui.js?v=1','js/oyun.js?v=1','js/savas.js?v=1','js/veri.js?v=1','js/sahne.js?v=1','js/model.js?v=1','js/kutu.js?v=1','js/ses.js?v=1'];
+const CACHE='tamu-kapisi-v2';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','lib/three.module.min.js','js/ui.js?v=2','js/oyun.js?v=2','js/savas.js?v=2','js/veri.js?v=2','js/sahne.js?v=2','js/model.js?v=2','js/kutu.js?v=2','js/ses.js?v=2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tamu-kapisi-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const koy=(q,r)=>{if(r.ok||r.type==='opaque'){const c=r.clone();caches.open(CACHE).then(x=>x.put(q,c))}return r};

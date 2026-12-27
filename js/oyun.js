@@ -1,12 +1,12 @@
 // Oyun durumu ve ekonomi. DOM'a dokunmaz; node ile de çalışır.
-import { K, D, BOSS, BOLUM, ZINDAN, RB, NAD, KATIL, STAT } from './veri.js?v=1';
-import { Savas, anaGuc } from './savas.js?v=1';
-export const A = { sev: 1.058, dus: 1.076, dusT: .5, odul: 1.05, mal: 1.08, malA: 26, malO: 9, altin: 24, ozut: 9, yil: .13, esya: .55, dMax: 12 * 3600, tur: 24 };
+import { K, D, BOSS, BOLUM, ZINDAN, RB, NAD, KATIL, STAT } from './veri.js?v=2';
+import { Savas, anaGuc } from './savas.js?v=2';
+export const A = { can: 3.6, vur: 1.5, zin: { suru: [1.3, 1], fiz: [1.1, 1], buyu: [1, 1], kabuk: [.7, .8], karasu: [1.9, .3] }, sev: 1.058, dus: 1.076, dusT: .5, odul: 1.05, mal: 1.08, malA: 26, malO: 9, altin: 24, ozut: 9, yil: .13, esya: .55, dMax: 12 * 3600, tur: 24 };
 export const YERLER = ['hikaye', ...Object.keys(ZINDAN)];
 const yeniKah = () => ({ s: 1, y: 0, p: 0, e: [null, null, null], ha: 0, ho: 0, ht: 0 });
-export const bos = () => ({ v: 1, altin: 120, ozut: 40, ruh: 0, tas: 0, toz: 0, kah: { aybars: yeniKah(), sungur: yeniKah(), ece: yeniKah() }, kat: Object.fromEntries(YERLER.map(y => [y, 0])), yer: 'hikaye', ilerle: 1, ekip: {}, canta: [], eid: 1, son: Date.now(), gor: 0, cag: 0, sans: 0, ses: 1, hiz: 1, oto: 1, eri: 0, okundu: {}, savas: 0 });
+export const bos = () => ({ v: 1, altin: 120, ozut: 40, ruh: 0, tas: 0, toz: 0, kah: { aybars: yeniKah(), sungur: yeniKah(), ece: yeniKah() }, kat: Object.fromEntries(YERLER.map(y => [y, 0])), yer: 'hikaye', ilerle: 1, ekip: {}, canta: [], eid: 1, son: Date.now(), gor: 0, cag: 0, sans: 0, ses: 1, hiz: 1, oto: 1, eri: 0, okundu: {}, savas: 0, vur: 0, dok: 0 });
 export let S = bos();
-export const kur = s => { S = Object.assign(bos(), s || {}); S.kat = Object.assign(bos().kat, S.kat); for (const k of Object.keys(S.kah)) if (!K[k]) delete S.kah[k]; return S; };
+export const kur = s => { if (s && s.vur === undefined && s.gor > 0) s.gor++; S = Object.assign(bos(), s || {}); S.kat = Object.assign(bos().kat, S.kat); S.hiz = Math.min(2, S.hiz); for (const k of Object.keys(S.kah)) if (!K[k]) delete S.kah[k]; return S; };
 export const G = l => A.sev ** (l - 1);
 export const sinir = h => 20 + h.y * 20;
 export const malSev = l => ({ altin: Math.round(A.malA * A.mal ** (l - 1)), ozut: Math.round(A.malO * A.mal ** (l - 1)) });
@@ -44,11 +44,11 @@ export function birlik(e) { const au = Object.fromEntries(auralar(e).map(a => [a
 const tohum = n => () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const durak = kat => { const b = (kat - 1) / 10 | 0; return { b, bi: b % 10, d: (kat - 1) % 10 + 1, boss: kat % 10 === 0, son: b >= 10 }; };
 export function dusmanlar(y, kat) {
-  const z = ZINDAN[y], d = durak(kat), B = BOLUM[d.bi], r = tohum(kat * 31 + YERLER.indexOf(y) * 977), hv = z ? z.d : B.d, el = z ? z.el : B.el, es = z ? kat + z.ac * .8 : kat, L = A.dusT * A.dus ** (es - 1) * (es < 6 ? .62 + es * .063 : 1) * (z && kat < 8 ? .44 + kat * .07 : 1), out = [], ek = (v, k, x, o = {}) => { const b = RB[v.rol]; out.push({ k, ad: v.ad, el, rol: v.rol, on: v.on, o: anaGuc(v.rol), m: v.m, boss: v.boss, s: { can: b.can * v.c * L * x, sg: b.sg * v.s * L * (o.s ?? 1), bg: b.bg * v.s * L * (o.s ?? 1), sh: b.sh, zirh: b.zirh * .7, dir: b.dir * .7, krit: 5 }, b: v.b || [[v.rol === 'buyucu' ? 'rast' : 'tek', 'hasar', { o: anaGuc(v.rol), x: v.rol === 'buyucu' ? 1.1 : 2, n: v.rol === 'buyucu' ? 3 : 1 }]], p: v.p }); };
-  if (z?.kural === 'suru') { for (let i = 0; i < 9; i++) ek(D[hv[i % hv.length]], hv[i % hv.length], .7, { s: .5 }); return out; }
-  if (!z && d.boss) { ek(BOSS[B.boss], B.boss, .82); const a = hv.filter(k => !D[k].on), o = a[0] || hv[0]; ek(D[o], o, .8, { s: .8 }); ek(D[o], o, .8, { s: .8 }); return out; }
-  const n = z ? (z.kural === 'kabuk' ? 3 : 4) : kat < 3 ? 2 : kat < 6 ? 3 : 3 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const k = z ? hv[i % hv.length] : hv[r() * hv.length | 0]; ek(D[k], k, z ? (z.kural === 'karasu' ? 1 : z.kural === 'kabuk' ? .7 : 1) : 4.2 / (n + .6), { s: z ? z.kural === 'karasu' ? .3 : 1 : 1.1 }); } if (out.every(x => !x.on)) out[0].on = 1; return out;
+  const z = ZINDAN[y], d = durak(kat), B = BOLUM[d.bi], r = tohum(kat * 31 + YERLER.indexOf(y) * 977), hv = z ? z.d : B.d, el = z ? z.el : B.el, es = z ? kat + z.ac * .8 : kat, L = A.dusT * A.dus ** (es - 1) * (es < 6 ? .62 + es * .063 : 1) * (z && kat < 8 ? .44 + kat * .07 : 1);
+  const boss = !z && d.boss, k = boss ? B.boss : z ? hv[(kat - 1) % hv.length] : hv[r() * hv.length | 0], v = boss ? BOSS[k] : D[k], R = RB[v.rol], w = z ? A.zin[z.kural] : [1, 1], o = anaGuc(v.rol), g = 90 * v.s * L * A.vur * w[1] * (boss ? .92 : 1);
+  return [{ k, ad: z?.kural === 'suru' ? 'Kırk Cin' : v.ad, el, rol: v.rol, on: boss || v.on, o, m: v.m, boss: v.boss, s: { can: 760 * (boss ? v.c * 1.12 : A.can * HK[v.rol] * v.c) * L * w[0], sg: g, bg: g, sh: 1, zirh: R.zirh * .7, dir: R.dir * .7, krit: 5 }, b: v.b || [['tek', 'hasar', { o, x: 1.6 }], ['hepsi', 'hasar', { o, x: .55 }]], p: v.p }];
 }
+const HK = { kalkan: 1.15, savasci: 1.05, nisanci: .95, buyucu: .95, destek: .9 };
 export const savasKur = (y, kat, e = ekip(y), r) => new Savas(birlik(e), dusmanlar(y, kat), ZINDAN[y]?.kural || '', r);
 // ödül -------------------------------------------------
 export function odul(y, kat) { const z = ZINDAN[y], es = z ? kat + z.ac * .8 : kat, g = A.odul ** es, o = { altin: Math.round(A.altin * g * (z ? .45 : 1)), ozut: Math.round(A.ozut * g * (z ? 0 : .55)) }; if (y === 'pazar') o.ozut = Math.round(A.ozut * g * 2.4); if (y === 'karasu') o.tas = .5 + kat * .035; if (z && ['silah', 'tilsim', 'zirh'].includes(z.ver)) { o.esya = z.ver; o.sans = .34; } else if (!z) { o.esya = SLOT[kat % 3]; o.sans = .06; } return o; }
@@ -65,9 +65,12 @@ export function yildiz(k) { const h = S.kah[k], m = parca(h.p); if ((h.pr || 0) 
 export function sifirla(k) { const h = S.kah[k]; S.altin += h.ha; S.ozut += h.ho; S.tas += h.ht; h.ha = h.ho = h.ht = 0; h.s = 1; h.y = 0; }
 // çevrimdışı -------------------------------------------
 export function uzakta(simdi = Date.now()) { const sn = Math.min(A.dMax, Math.max(0, (simdi - S.son) / 1000)), y = S.kat[S.yer] ? S.yer : 'hikaye', kat = S.kat[y]; if (sn < 60 || !kat) return null; const n = Math.floor(sn / A.tur * .5); if (!n) return null; return { sn, n, y, kat, c: topla(y, kat, n), dolu: sn >= A.dMax }; }
+// dokunuş: ekibin ortalama gücünün bir payı, altınla büyür
+export const VMAX = 60, dokPay = (n = S.vur) => .2 * (1 + n * .05), vurMal = () => Math.round(60 * 1.15 ** S.vur), dokHasar = sv => { const L = sv.u.filter(u => !u.y); return L.reduce((a, u) => a + u.a[u.o], 0) / L.length * dokPay(); };
+export function vurAt() { const m = vurMal(); if (S.vur >= VMAX || S.altin < m) return false; S.altin -= m; S.vur++; return true; }
 export const acik = y => y === 'hikaye' || S.kat.hikaye >= ZINDAN[y].ac;
 // görevler ---------------------------------------------
 export const GOREV = [
-  ['Bir kahramanın seviyesini 3\'e çıkar', s => Math.max(...Object.values(s.kah).map(h => h.s)), 3, { ruh: 20 }], ['Hikâyede 4. durağı geç', s => s.kat.hikaye, 4, { ruh: 40 }], ['Bir kahraman çağır', s => s.cag, 1, { ruh: 60 }], ['Hikâyede 6. durağı geç, Cin Pazarı açılsın', s => s.kat.hikaye, 6, { ozut: 120 }], ['Cin Pazarı\'nda 3. kata çık', s => s.kat.pazar, 3, { ruh: 60 }], ['İlk bölümü bitir', s => s.kat.hikaye, 10, { ruh: 60, altin: 600 }],
+  ['Bir kahramanın seviyesini 3\'e çıkar', s => Math.max(...Object.values(s.kah).map(h => h.s)), 3, { ruh: 20 }], ['Düşmana 30 kez dokun', s => s.dok, 30, { ruh: 20, altin: 80 }], ['Hikâyede 4. durağı geç', s => s.kat.hikaye, 4, { ruh: 40 }], ['Bir kahraman çağır', s => s.cag, 1, { ruh: 60 }], ['Hikâyede 6. durağı geç, Cin Pazarı açılsın', s => s.kat.hikaye, 6, { ozut: 120 }], ['Cin Pazarı\'nda 3. kata çık', s => s.kat.pazar, 3, { ruh: 60 }], ['İlk bölümü bitir', s => s.kat.hikaye, 10, { ruh: 60, altin: 600 }],
   ['Demirkazık Ocağı\'nda 3. kata çık', s => s.kat.ocak, 3, { toz: 40, ruh: 30 }], ['Bir kahramana 3 eşya tak', s => Math.max(...Object.values(s.kah).map(h => h.e.filter(Boolean).length)), 3, { ruh: 60 }], ['Albastı Kuyusu\'nda 5. kata çık', s => s.kat.kuyu, 5, { ruh: 80 }], ['Bir eşyayı 3 kez güçlendir', s => Math.max(0, ...s.canta.map(e => e.a)), 3, { toz: 80 }], ['8 kahraman topla', s => Object.keys(s.kah).length, 8, { ruh: 60 }], ['Yedi Başlı Sırt\'ta 5. kata çık', s => s.kat.sirt, 5, { ruh: 80 }], ['Kara Su\'da 5. kata çık', s => s.kat.karasu, 5, { ruh: 80, tas: 5 }], ['Bir kahramanı yükselt', s => Math.max(...Object.values(s.kah).map(h => h.y)), 1, { ruh: 80 }], ['Tepegöz\'ü devir', s => s.kat.hikaye, 50, { ruh: 150 }], ['Her zindanda 25. kata çık', s => Math.min(...Object.keys(ZINDAN).map(z => s.kat[z])), 25, { ruh: 200 }], ['15 kahraman topla', s => Object.keys(s.kah).length, 15, { ruh: 150 }], ['Erlik Han\'ı devir', s => s.kat.hikaye, 100, { ruh: 600 }], ['Sonsuz nöbette 150. durağa ulaş', s => s.kat.hikaye, 150, { ruh: 600 }]];
 export function gorevAl() { const g = GOREV[S.gor]; if (!g || g[1](S) < g[2]) return null; for (const k in g[3]) S[k] += g[3][k]; S.gor++; return g[3]; }
