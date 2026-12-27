@@ -1,5 +1,5 @@
 // Savaş motoru: görselden bağımsız. Olaylar ol[] dizisine yazılır, sahne onları oynatır.
-import { YENER, RB } from './veri.js?v=2';
+import { YENER, RB } from './veri.js?v=3';
 export class Savas {
   constructor(a, b, kural = '', rnd = Math.random) { this.r = rnd; this.kural = kural; this.t = 0; this.bitti = 0; this.ol = []; this.oto = true; this.sure = kural === 'karasu' ? 90 : 45; this.dokT = 0; this.u = [...a.map((u, i) => this.kur(u, 0, i)), ...b.map((u, i) => this.kur(u, 1, i))];
     for (const u of this.u) { const au = u.p.aura; if (au) for (const d of this.u) if (d.y === u.y) for (const s in au) s === 'en' ? d.enh += au.en : s === 'zirh' || s === 'dir' ? d.a[s] += au[s] : s === 'can' ? (d.max = d.hp = d.max * (1 + au.can)) : d.ap[s] = (d.ap[s] || 0) + au[s]; }
@@ -35,7 +35,7 @@ export class Savas {
     }
   }
   beceri(u) { u.en = 0; this.ol.push({ k: 'beceri', u }); this.uygula(u, u.b); u.tt = Math.max(u.tt, .7); }
-  dokun(v, kr) { const d = this.u.find(u => u.y && u.hp > 0); if (!d || this.bitti) return 0; if (d.kab > 0) { d.kab -= .34; v *= .03; if (d.kab <= 0) { d.kab = 0; d.kabt = 6; this.ol.push({ k: 'kirildi', d }); } } else if (d.kabM) v *= 1.8; if (kr) v *= 2.5; this.ol.push({ k: 'dokun', d, v, kr }); this.dokT += this.hasar(d, v); return v; }
+  dokun(v, kr, by) { const d = this.u.find(u => u.y && u.hp > 0); if (!d || this.bitti) return 0; if (d.kab > 0) { d.kab -= .34; v *= .03; if (d.kab <= 0) { d.kab = 0; d.kabt = 6; this.ol.push({ k: 'kirildi', d }); } } else if (d.kabM) v *= 1.8; if (kr) v *= 2.5; this.ol.push({ k: 'dokun', d, v, kr, by }); this.dokT += this.hasar(d, v); return v; }
   hazir(u) { return u.en >= 100 && u.hp > 0 && u.ser <= 0; }
   adim(dt) {
     if (this.bitti) return; this.t += dt; const sn = Math.floor(this.t) !== Math.floor(this.t - dt), fz = this.t > 30 && this.kural !== 'karasu' ? 1 + (this.t - 30) * .06 : 1;
