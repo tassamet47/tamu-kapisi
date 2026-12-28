@@ -85,7 +85,7 @@ export function kare(dt0) {
   for (let i = 0; i < PN; i++) { const p = pd[i]; if (p.o > 0) { p.o -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const s = Math.max(0, p.o / p.m) * p.b; par.setMatrixAt(i, Mx.compose(V.set(p.x, Math.max(.03, p.y), p.z), Q.setFromAxisAngle(Y, i + t * 5), S1.setScalar(s))); } else if (p.o !== -9) { p.o = -9; par.setMatrixAt(i, Mx.makeScale(0, 0, 0)); } } par.instanceMatrix.needsUpdate = true;
   for (const m of halka) if (m.visible) { const d = m.userData; d.t += dt; const q = d.t / d.d; if (q >= 1) m.visible = false; else { m.scale.setScalar(d.r * (1 - (1 - q) ** 3) + .05); m.material.opacity = 1 - q; } }
   const tp = toz.geometry.attributes.position; for (let i = 0; i < 60; i++) { let y = tp.getY(i) + dt * (.12 + (i % 5) * .05), x = tp.getX(i) + Math.sin(t + i) * dt * .15 - (kos ? dt * 3 : 0); if (y > 6) y = 0; if (x < -9) x += 18; tp.setY(i, y); tp.setX(i, x); } tp.needsUpdate = true;
-  sars = Math.max(0, sars - dt * .9); yak = Math.max(0, yak - dt); kapkara = Math.max(0, kapkara - dt); sarsX = Math.sin(t * 90) * sars * .5; const zz = 1 - yak * .03; cam.position.set(sarsX, 5.6 * zz, 10.6 * zz + .3); cam.lookAt(sarsX * .4, cam.aspect < 1 ? 1.35 : cam.aspect < 1.35 ? 1.75 : 1.2, -.1); hem.intensity = 2.1 - Math.min(.3, kapkara) * 2.6; rd.render(sc, cam); ust(Math.min(.05, dt0));
+  sars = yak = kapkara = sarsX = 0; /* kamera sabit: sarsıntı ve ışık kararması baş ağrıtıyordu */ cam.position.set(0, 5.6, 10.9); cam.lookAt(0, cam.aspect < 1 ? 1.35 : cam.aspect < 1.35 ? 1.75 : 1.2, -.1); hem.intensity = 1.95; rd.render(sc, cam); ust(Math.min(.05, dt0));
 }
 const pr = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H]; };
 function ust(dt) {
