@@ -1,25 +1,26 @@
 // Savaş alanı: modeller, efektler, kamera ve üst katman (can çubukları, sayılar).
-import * as T from 'three';
-import { B } from './kutu.js?v=3';
-import { model, malzeme, SUS, uni } from './model.js?v=3';
-import { K, EL, SAHNE, BOLUM, ZINDAN } from './veri.js?v=3';
+import * as T from 'three'; import { Hat, PBR, mat as genis } from './gorsel.js?v=5';
+import { B } from './kutu.js?v=5';
+import { model, malzeme, SUS, uni } from './model.js?v=5';
+import { K, EL, SAHNE, BOLUM, ZINDAN } from './veri.js?v=5';
 let rd, sc, cam, cv, ov, cx, W = 1, H = 1, gun, hem, zem, zMat, suslar = [], toz, U = [], kal = 1, t = 0, sars = 0, sarsX = 0, yak = 0, sayi = [], bek = [], izler = [], halka = [], yuru = 0, kapkara = 0, aktif = '';
 const V = new T.Vector3(), C = new T.Color(), Mx = new T.Matrix4(), Q = new T.Quaternion(), S1 = new T.Vector3(), rnd = (a, b) => a + Math.random() * (b - a), Y = new T.Vector3(0, 1, 0);
 const PN = 260; let par, pd = [], pi = 0; export const ayar = { hiz: 1, ses: null }; let kesik = [];
 export function vurus(x, y) { kesik.push({ x, y, a: rnd(-.9, .5), t: 0 }); if (kesik.length > 8) kesik.shift(); }
-export function kur(c, o) {
-  cv = c; ov = o; cx = o.getContext('2d'); rd = new T.WebGLRenderer({ canvas: c, antialias: true, powerPreference: 'high-performance' }); rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFShadowMap; sc = new T.Scene(); sc.fog = new T.Fog('#000', 13, 30); cam = new T.PerspectiveCamera(40, 1, .5, 60);
+export let hat; export function kur(c, o) {
+  cv = c; ov = o; cx = o.getContext('2d'); rd = new T.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' }); rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFShadowMap; sc = new T.Scene(); sc.fog = new T.Fog('#000', 13, 30); cam = new T.PerspectiveCamera(40, 1, .5, 60);
+  hat = new Hat(rd, { isik: [.5, 1.4], a: { ao: .95, aoR: .5, bloom: .8, esik: .95, poz: 1, doy: 1.06, kon: .16, kar: .34 } });
   hem = new T.HemisphereLight('#fff', '#444', 1.5); gun = new T.DirectionalLight('#fff', 2.6); gun.position.set(-4, 8, 6); gun.castShadow = true; gun.shadow.mapSize.set(1024, 1024); Object.assign(gun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 1, far: 22 }); gun.shadow.bias = -.002; gun.shadow.normalBias = .03; sc.add(hem, gun);
-  const g = new T.PlaneGeometry(60, 34, 60, 34); g.rotateX(-Math.PI / 2); zMat = new T.MeshLambertMaterial({ vertexColors: true }); g.setAttribute('color', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); zem = new T.Mesh(g, zMat); zem.receiveShadow = true; zem.position.z = -6; sc.add(zem);
+  const g = new T.PlaneGeometry(60, 34, 60, 34); g.rotateX(-Math.PI / 2); zMat = genis({ vertexColors: true, roughness: .85 }); g.setAttribute('color', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); zem = new T.Mesh(g, zMat); zem.receiveShadow = true; zem.position.z = -6; sc.add(zem);
   par = new T.InstancedMesh(new T.OctahedronGeometry(.07), new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false }), PN); par.frustumCulled = false; for (let i = 0; i < PN; i++) { pd.push({ o: 0 }); par.setColorAt(i, C.set('#fff')); par.setMatrixAt(i, Mx.makeScale(0, 0, 0)); } sc.add(par);
   const tg = new T.BufferGeometry(), p = new Float32Array(180); for (let i = 0; i < 60; i++) { p[i * 3] = rnd(-9, 9); p[i * 3 + 1] = rnd(0, 6); p[i * 3 + 2] = rnd(-8, 4); } tg.setAttribute('position', new T.BufferAttribute(p, 3)); toz = new T.Points(tg, new T.PointsMaterial({ size: .06, transparent: true, opacity: .75, depthWrite: false })); toz.frustumCulled = false; sc.add(toz);
   const hg = new T.RingGeometry(.86, 1, 40); hg.rotateX(-Math.PI / 2); for (let i = 0; i < 12; i++) { const m = new T.Mesh(hg, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.visible = false; m.userData.t = 9; sc.add(m); halka.push(m); }
   new ResizeObserver(boyut).observe(cv.parentElement); boyut();
 }
-export function boyut() { const r = cv.parentElement.getBoundingClientRect(); W = Math.max(50, r.width); H = Math.max(50, r.height); const d = Math.min(devicePixelRatio || 1, [1, 1.5, 2][kal]); rd.setPixelRatio(d); rd.setSize(W, H, false); const o = Math.min(devicePixelRatio || 1, 2); ov.width = W * o; ov.height = H * o; cx.setTransform(o, 0, 0, o, 0, 0); cam.aspect = W / H; const hf = Math.atan((cam.aspect < 1 ? 3.45 : 3.6) / 11.5); cam.fov = Math.max(29, 2 * Math.atan(Math.tan(hf) / cam.aspect) * 57.3); cam.updateProjectionMatrix(); }
-let ko = 0, kn = 0; function koru(dt) { ko += dt; if (++kn >= 90) { if (ko / kn > .03 && kal > 0) { kal--; if (!kal) { gun.castShadow = false; } boyut(); } ko = kn = 0; } }
+export function boyut() { const r = cv.parentElement.getBoundingClientRect(); W = Math.max(50, r.width); H = Math.max(50, r.height); const d = Math.min(devicePixelRatio || 1, [1, 1.5, 2][kal]); hat.boyut(W, H); const o = Math.min(devicePixelRatio || 1, 2); ov.width = W * o; ov.height = H * o; cx.setTransform(o, 0, 0, o, 0, 0); cam.aspect = W / H; const hf = Math.atan((cam.aspect < 1 ? 3.45 : 3.6) / 11.5); cam.fov = Math.max(29, 2 * Math.atan(Math.tan(hf) / cam.aspect) * 57.3); cam.updateProjectionMatrix(); }
+let ko = 0, kn = 0; function koru(dt) { ko += dt; if (++kn >= 90) { if (false) { kal--; if (!kal) { gun.castShadow = false; } boyut(); } ko = kn = 0; } }
 export function yer(ad) { // sahneyi değiştir
-  if (aktif === ad) return; aktif = ad; const s = SAHNE[ad]; sc.background = C.set(s.sis).clone(); sc.fog.color.set(s.sis); hem.color.set(s.dolgu).lerp(C.set('#fff'), .5); hem.groundColor.set(s.zemin).lerp(C.set('#fff'), .15); gun.color.set(s.gunes).lerp(C.set('#fff'), .45); uni.rim.value.set(s.dolgu); toz.material.color.set(s.toz);
+  if (aktif === ad) return; aktif = ad; const s = SAHNE[ad]; sc.background = C.set(s.sis).clone(); sc.fog.color.set(s.sis); hat.cevre(sc, { ust: s.dolgu, ufuk: s.sis, yer: s.zemin, gun: s.gunes, yon: new T.Vector3(-4, 8, 6), gece: 1, g: 1 }); hem.color.set(s.dolgu).lerp(C.set('#fff'), .5); hem.groundColor.set(s.zemin).lerp(C.set('#fff'), .15); gun.color.set(s.gunes).lerp(C.set('#fff'), .45); uni.rim.value.set(s.dolgu); toz.material.color.set(s.toz);
   const a = zem.geometry.attributes, c1 = new T.Color(s.zemin), c2 = new T.Color(s.z2); for (let i = 0; i < a.position.count; i++) { const x = a.position.getX(i), z = a.position.getZ(i) - 6, y = Math.abs(z) < 2.7 ? 1 : 0, n = Math.sin(x * 1.7 + z) * .5 + Math.sin(x * .6 - z * 2.1) * .5; C.copy(c1).lerp(c2, y * .75 + n * .22 + .1); C.toArray(a.color.array, i * 3); a.position.setY(i, z < -5 ? (Math.sin(x * .7) + Math.cos(z * 1.3 + x)) * .22 : 0); } a.color.needsUpdate = a.position.needsUpdate = true; zem.geometry.computeVertexNormals();
   for (const m of suslar) { sc.remove(m); m.dispose(); m.geometry.dispose(); m.material.dispose(); } suslar = [];
   s.sus.forEach((k, j) => { const b = new B(); SUS[k](b, s); const n = 9, m = new T.InstancedMesh(b.geo(), malzeme(), n); m.castShadow = true; m.frustumCulled = false; m.userData.p = Array.from({ length: n }, (_, i) => ({ x: -13 + i * 26 / n + rnd(-1, 1) + j, z: i % 4 === 3 ? rnd(-14, -10) : rnd(-7.6, -4.4), r: rnd(0, 6), s: rnd(.8, 1.35) })); suslar.push(m); sc.add(m); }); susla(0);
@@ -85,7 +86,7 @@ export function kare(dt0) {
   for (let i = 0; i < PN; i++) { const p = pd[i]; if (p.o > 0) { p.o -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const s = Math.max(0, p.o / p.m) * p.b; par.setMatrixAt(i, Mx.compose(V.set(p.x, Math.max(.03, p.y), p.z), Q.setFromAxisAngle(Y, i + t * 5), S1.setScalar(s))); } else if (p.o !== -9) { p.o = -9; par.setMatrixAt(i, Mx.makeScale(0, 0, 0)); } } par.instanceMatrix.needsUpdate = true;
   for (const m of halka) if (m.visible) { const d = m.userData; d.t += dt; const q = d.t / d.d; if (q >= 1) m.visible = false; else { m.scale.setScalar(d.r * (1 - (1 - q) ** 3) + .05); m.material.opacity = 1 - q; } }
   const tp = toz.geometry.attributes.position; for (let i = 0; i < 60; i++) { let y = tp.getY(i) + dt * (.12 + (i % 5) * .05), x = tp.getX(i) + Math.sin(t + i) * dt * .15 - (kos ? dt * 3 : 0); if (y > 6) y = 0; if (x < -9) x += 18; tp.setY(i, y); tp.setX(i, x); } tp.needsUpdate = true;
-  sars = yak = kapkara = sarsX = 0; /* kamera sabit: sarsıntı ve ışık kararması baş ağrıtıyordu */ cam.position.set(0, 5.6, 10.9); cam.lookAt(0, cam.aspect < 1 ? 1.35 : cam.aspect < 1.35 ? 1.75 : 1.2, -.1); hem.intensity = 1.95; rd.render(sc, cam); ust(Math.min(.05, dt0));
+  sars = yak = kapkara = sarsX = 0; /* kamera sabit: sarsıntı ve ışık kararması baş ağrıtıyordu */ cam.position.set(0, 5.6, 10.9); cam.lookAt(0, cam.aspect < 1 ? 1.35 : cam.aspect < 1.35 ? 1.75 : 1.2, -.1); hem.intensity = 1.95; hat.ciz(sc, cam, gun); ust(Math.min(.05, dt0));
 }
 const pr = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H]; };
 function ust(dt) {
