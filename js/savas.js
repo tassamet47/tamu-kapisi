@@ -1,5 +1,5 @@
 // Savaş motoru: görselden bağımsız. Olaylar ol[] dizisine yazılır, sahne onları oynatır.
-import { YENER, RB } from './veri.js?v=6';
+import { YENER, RB } from './veri.js?v=7';
 export class Savas {
   constructor(a, b, kural = '', rnd = Math.random) { this.r = rnd; this.kural = kural; this.t = 0; this.bitti = 0; this.ol = []; this.oto = true; this.sure = kural === 'karasu' ? 90 : 45; this.dokT = 0; this.u = [...a.map((u, i) => this.kur(u, 0, i)), ...b.map((u, i) => this.kur(u, 1, i))];
     for (const u of this.u) { const au = u.p.aura; if (au) for (const d of this.u) if (d.y === u.y) for (const s in au) s === 'en' ? d.enh += au.en : s === 'zirh' || s === 'dir' ? d.a[s] += au[s] : s === 'can' ? (d.max = d.hp = d.max * (1 + au.can)) : d.ap[s] = (d.ap[s] || 0) + au[s]; }
