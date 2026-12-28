@@ -1,7 +1,7 @@
-import { K, EL, YENER, ROL, NAD, STAT, ZINDAN, BOLUM, ETIKET, BOSS, SAHNE, KATIL } from './veri.js?v=5';
-import * as O from './oyun.js?v=5';
-import * as R from './sahne.js?v=5';
-import * as Z from './ses.js?v=5';
+import { K, EL, YENER, ROL, NAD, STAT, ZINDAN, BOLUM, ETIKET, BOSS, SAHNE, KATIL } from './veri.js?v=6';
+import * as O from './oyun.js?v=6';
+import * as R from './sahne.js?v=6';
+import * as Z from './ses.js?v=6';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], AD = 'tamu-kapisi', Q = new URLSearchParams(location.search), genis = () => matchMedia('(min-width:900px)').matches;
 const kis = n => { n = Math.round(n); if (n < 10000) return n.toLocaleString('tr-TR'); const b = ['', 'B', 'Mn', 'Mr', 'Tn', 'Kt', 'Ks']; let i = 0; while (n >= 1000 && i < 6) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.round(n) + '').replace('.', ',') + ' ' + b[i]; }; R.kisAyar(n => kis(n).replace(' ', ''));
 const sure = s => s < 3600 ? Math.round(s / 60) + ' dakika' : (Math.floor(s / 3600) + ' saat ' + (Math.round(s % 3600 / 60) || '') + (Math.round(s % 3600 / 60) ? ' dakika' : '')).trim();
