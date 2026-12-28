@@ -1,8 +1,8 @@
 // Savaş alanı: modeller, efektler, kamera ve üst katman (can çubukları, sayılar).
-import * as T from 'three'; import { Hat, PBR, mat as genis } from './gorsel.js?v=7';
-import { B } from './kutu.js?v=7';
-import { model, malzeme, SUS, uni } from './model.js?v=7';
-import { K, EL, SAHNE, BOLUM, ZINDAN } from './veri.js?v=7';
+import * as T from 'three'; import { Hat, PBR, mat as genis } from './gorsel.js?v=8';
+import { B } from './kutu.js?v=8';
+import { model, malzeme, SUS, uni } from './model.js?v=8';
+import { K, EL, SAHNE, BOLUM, ZINDAN } from './veri.js?v=8';
 let rd, sc, cam, cv, ov, cx, W = 1, H = 1, gun, hem, zem, zMat, suslar = [], toz, U = [], kal = 1, t = 0, sars = 0, sarsX = 0, yak = 0, sayi = [], bek = [], izler = [], halka = [], yuru = 0, kapkara = 0, aktif = '';
 const V = new T.Vector3(), C = new T.Color(), Mx = new T.Matrix4(), Q = new T.Quaternion(), S1 = new T.Vector3(), rnd = (a, b) => a + Math.random() * (b - a), Y = new T.Vector3(0, 1, 0);
 const PN = 260; let par, pd = [], pi = 0; export const ayar = { hiz: 1, ses: null }; let kesik = [];
