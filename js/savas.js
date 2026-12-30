@@ -1,5 +1,5 @@
 // Savaş motoru: görselden bağımsız. Olaylar ol[] dizisine yazılır, sahne onları oynatır.
-import { YENER, RB } from './veri.js?v=11';
+import { YENER, RB } from './veri.js?v=12';
 // Tek ateş (kut) elden ele dolaşır: tutan ısınır, elden verince ısısı kadar güçlü becerisi çıkar. Düşman gerilince ateşi tutana vurur;
 // ateş kalkandaysa vuruş tutulur ve düşman sendeler. Ateş herkesin elinden geçince halka tamamlanır, kapının bekçisi iner.
 export const ATES = { isi: 52, dogal: 1.6, vur: 3, yara: 1, guc: 1.3, soguk: 35, kor: 1.1, yak: .05, geril: 1.6, ez: 4, acik: 2.4, acikX: 1.5, halka: 13, oto: 82, otoTut: .4, otoIsi: .5, sade: .45 };

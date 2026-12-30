@@ -1,6 +1,6 @@
 // Kahraman ve yaratıkları kodla kuran parça kutusu. Her model eklemli gruptur.
-import * as T from 'three'; import { PBR, hafif } from './gorsel.js?v=11';
-import { B } from './kutu.js?v=11';
+import * as T from 'three'; import { PBR, hafif } from './gorsel.js?v=12';
+import { B } from './kutu.js?v=12';
 const K = '#1c1822', gumus = '#c9d0da', altin = '#ffcf5a', odun = '#7a5236', P2 = Math.PI / 2;
 export const uni = { rim: { value: new T.Color('#8a9aff') } };
 export function malzeme() { const m = new PBR({ vertexColors: true }), u = m.userData.u = { fl: { value: 0 }, fr: { value: new T.Color('#fff') }, sol: { value: 0 } }; m.onBeforeCompile = s => { hafif(s); s.uniforms.uF = u.fl; s.uniforms.uR = u.fr; s.uniforms.uS = u.sol; s.uniforms.rim = uni.rim; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fx;varying float vE;varying vec3 vN2;varying vec3 vV2;varying vec3 vW2;').replace('#include <project_vertex>', '#include <project_vertex>\nvE=fx.y;vN2=normalize(transformedNormal);vV2=-mvPosition.xyz;vW2=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vE;varying vec3 vN2;varying vec3 vV2;varying vec3 vW2;uniform float uF,uS;uniform vec3 uR,rim;').replace('void main() {', 'void main() {\nif(uS>0.){float n=fract(sin(dot(floor(vW2*14.),vec3(12.98,78.23,37.7)))*43758.5);if(n<uS)discard;}').replace('#include <opaque_fragment>', 'float r2=pow(1.-max(0.,dot(normalize(vN2),normalize(vV2))),2.6);outgoingLight+=rim*r2*.55+vColor.rgb*vE*1.9;outgoingLight=mix(outgoingLight,uR,uF);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'tk'; return m; }
