@@ -1,6 +1,6 @@
 {
   "name": "Tamu Kapısı", "short_name": "Tamu Kapısı",
-  "description": "Beş kahraman seç, onlar sen yokken de savaşsın.",
+  "description": "Tek ateş, beş kahraman. Ateşi elden ele ver, kapıyı koru.",
   "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#0e2227", "theme_color": "#0e2227", "lang": "tr",
   "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
