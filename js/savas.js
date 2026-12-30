@@ -1,5 +1,5 @@
 // Savaş motoru: görselden bağımsız. Olaylar ol[] dizisine yazılır, sahne onları oynatır.
-import { YENER, RB } from './veri.js?v=9';
+import { YENER, RB } from './veri.js?v=10';
 export const ACIK = 1.8; // düşman becerisini kullanınca bu kadar saniye açık verir; elle dokunuş üç kat vurur
 export class Savas {
   constructor(a, b, kural = '', rnd = Math.random) { this.r = rnd; this.kural = kural; this.t = 0; this.bitti = 0; this.ol = []; this.oto = true; this.sure = kural === 'karasu' ? 90 : 45; this.dokT = 0; this.u = [...a.map((u, i) => this.kur(u, 0, i)), ...b.map((u, i) => this.kur(u, 1, i))];
