@@ -1,8 +1,8 @@
-import { K, EL, YENER, ROL, NAD, STAT, ZINDAN, BOLUM, ETIKET, BOSS, SAHNE, KATIL } from './veri.js?v=8';
-import * as O from './oyun.js?v=8';
-import * as R from './sahne.js?v=8';
-import * as Z from './ses.js?v=8';
-import * as I2 from './ilerleme.js?v=8'; import { tanit } from './ek.js?v=8';
+import { K, EL, YENER, ROL, NAD, STAT, ZINDAN, BOLUM, ETIKET, BOSS, SAHNE, KATIL } from './veri.js?v=9';
+import * as O from './oyun.js?v=9';
+import * as R from './sahne.js?v=9';
+import * as Z from './ses.js?v=9';
+import * as I2 from './ilerleme.js?v=9'; import { tanit } from './ek.js?v=9';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], AD = 'tamu-kapisi', Q = new URLSearchParams(location.search), genis = () => matchMedia('(min-width:900px)').matches;
 const kis = n => { n = Math.round(n); if (n < 10000) return n.toLocaleString('tr-TR'); const b = ['', 'B', 'Mn', 'Mr', 'Tn', 'Kt', 'Ks']; let i = 0; while (n >= 1000 && i < 6) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.round(n) + '').replace('.', ',') + ' ' + b[i]; }; R.kisAyar(n => kis(n).replace(' ', ''));
 const sure = s => s < 3600 ? Math.round(s / 60) + ' dakika' : (Math.floor(s / 3600) + ' saat ' + (Math.round(s % 3600 / 60) || '') + (Math.round(s % 3600 / 60) ? ' dakika' : '')).trim();
@@ -36,7 +36,7 @@ function bitir() {
 }
 const OFKE = 30; let ofke = 0, senT = 1.4, komb = 0, kombT = 0;
 function senVurus(x, y) { // dokununca ya da kendiliğinden
-  const b = O.senBon(), kr = Math.random() < .08 + b.krit, by = ++ofke >= OFKE, el = x !== undefined, n = performance.now(); if (by) ofke = 0; if (el) { komb = n - kombT < 900 ? komb + 1 : 1; kombT = n; senT = 1.4; } const kb = el ? 1 + Math.min(30, komb) * .01 : 1; const v = sv.dokun(O.dokHasar(sv) * kb * (.9 + Math.random() * .2) * (by ? 12 * (1 + b.buyuk) : 1), kr, by); if (!v) return 0; R.senVur(by); R.senOf.v = ofke / OFKE; if (el) { R.vurus(x, y); R.senOf.k = komb; R.senOf.kt = .9; R.senOf.kv = 1; } return v; }
+  const b = O.senBon(), kr = Math.random() < .08 + b.krit, by = ++ofke >= OFKE, el = x !== undefined, n = performance.now(); if (by) ofke = 0; if (el) { komb = n - kombT < 900 ? komb + 1 : 1; kombT = n; senT = 1.4; } const kb = el ? 1 + Math.min(30, komb) * .01 : 1; const v = sv.dokun(O.dokHasar(sv) * kb * (.9 + Math.random() * .2) * (by ? 12 * (1 + b.buyuk) : 1), kr, by, el); if (!v) return 0; R.senVur(by); R.senOf.v = ofke / OFKE; if (el) { R.vurus(x, y); R.senOf.k = komb; R.senOf.kt = .9; R.senOf.kv = 1; } return v; }
 function neden() { // kaybedince somut öneri
   const e = O.ekip(), z = ZINDAN[S.yer], r = e.map(k => K[k].rol), bos = Object.keys(S.kah).filter(k => !e.includes(k)), sus = sv.u.filter(u => u.y && u.hp > 0), adlar = L => L.slice(0, 2).map(k => K[k].ad).join(' ve ');
   if (z) { const u = e.filter(k => O.uyum(S.yer, k)).length, a = bos.filter(k => O.uyum(S.yer, k)).sort((a, b) => O.kahGuc(b) - O.kahGuc(a)); if (u < 4 && a.length) return { m: `Bu zindan ${ETIKET[z.e].toLocaleLowerCase('tr')} istiyor. ${adlar(a)} burada işe yarar.`, b: ['ekip', 'Ekibi düzenle'] }; }

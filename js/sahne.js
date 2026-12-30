@@ -1,8 +1,9 @@
 // Savaş alanı: modeller, efektler, kamera ve üst katman (can çubukları, sayılar).
-import * as T from 'three'; import { Hat, PBR, mat as genis } from './gorsel.js?v=8';
-import { B } from './kutu.js?v=8';
-import { model, malzeme, SUS, uni } from './model.js?v=8';
-import { K, EL, SAHNE, BOLUM, ZINDAN } from './veri.js?v=8';
+import * as T from 'three'; import { Hat, PBR, mat as genis } from './gorsel.js?v=9';
+import { B } from './kutu.js?v=9';
+import { model, malzeme, SUS, uni } from './model.js?v=9';
+import { K, EL, SAHNE, BOLUM, ZINDAN } from './veri.js?v=9';
+let acT = -9;
 let rd, sc, cam, cv, ov, cx, W = 1, H = 1, gun, hem, zem, zMat, suslar = [], toz, U = [], kal = 1, t = 0, sars = 0, sarsX = 0, yak = 0, sayi = [], bek = [], izler = [], halka = [], yuru = 0, kapkara = 0, aktif = '';
 const V = new T.Vector3(), C = new T.Color(), Mx = new T.Matrix4(), Q = new T.Quaternion(), S1 = new T.Vector3(), rnd = (a, b) => a + Math.random() * (b - a), Y = new T.Vector3(0, 1, 0);
 const PN = 260; let par, pd = [], pi = 0; export const ayar = { hiz: 1, ses: null }; let kesik = [];
@@ -60,7 +61,7 @@ export let kis = n => n; export const kisAyar = f => kis = f;
 let seri = 0, adT = -9;
 export function olaylar(L) { for (const e of L) { const v = e.u?.v, d = e.d?.v, ses = ayar.ses;
   if (e.k === 'saldir') { v.sal = 0; v.hx = d.x; v.hz = d.z; if (!e.u.on) { const g = kaf(v).clone(); izler.push({ a: g, d, t: 0, s: .22, c: e.u.o === 'bg' ? EL[e.u.el][1] : '#fff2cf', ok: e.u.o === 'sg' }); } }
-  else if (e.k === 'beceri') { seri = 0; v.bec = 0; const c = EL[e.u.el][1]; hal(v.x, v.z, e.u.y ? 1.6 : 1.9, c, .6); kivil(v.x, .4, v.z, 14, c, -1, 1.6); if (!e.u.y) { if (t - adT > .7 * ayar.hiz) { adT = t; yaz(v, K[e.u.k].b[0], '#fff', 1.1, 1.32); } yak = Math.max(yak, .5); ses?.beceri(e.u.el); } else if (e.u.boss) { sars = Math.max(sars, .12); ses?.patron(); } if (e.u.boss || !e.u.y) kapkara = .55; }
+  else if (e.k === 'beceri') { seri = 0; v.bec = 0; const c = EL[e.u.el][1]; hal(v.x, v.z, e.u.y ? 1.6 : 1.9, c, .6); kivil(v.x, .4, v.z, 14, c, -1, 1.6); if (!e.u.y) { if (t - adT > .7 * ayar.hiz) { adT = t; yaz(v, K[e.u.k].b[0], '#fff', 1.1, 1.32); } yak = Math.max(yak, .5); ses?.beceri(e.u.el); } else if (t - acT > 3) { acT = t; yaz(v, 'Açık verdi, vur!', '#ffe08a', 1.15, 1.5); } if (e.u.y && e.u.boss) { sars = Math.max(sars, .12); ses?.patron(); } if (e.u.boss || !e.u.y) kapkara = .55; }
   else if (e.k === 'vur') { const bek1 = e.bas ? (e.u.on ? .1 : .2) : .22 + (seri++ % 14) * .05; if (!e.bas) { if (!e.u.on || e.u.y !== e.d.y) izler.push({ a: kaf(v, .8).clone(), d, t: -(bek1 - .2), s: .2, c: EL[e.u.el][1], ok: 0, by: 1.5 }); } bek.push({ t: bek1, f: () => { d.vur = 0; const c = e.o === 'bg' ? '#d8b8ff' : '#fff'; yaz(d, kis(e.v), e.kr ? '#ffd23f' : c, e.kr ? 1.35 : e.bas ? .85 : 1.05); kivil(d.x, d.h * d.by * .55, d.z, e.kr ? 9 : 4, e.o === 'bg' ? EL[e.u.el][1] : '#ffe2a8'); ses?.vur(e.o === 'bg', e.kr); } }); }
   else if (e.k === 'dokun') { const f = () => { d.dok = 0; yaz(d, kis(e.v), e.by ? '#ffe08a' : e.kr ? '#fff' : '#7feaff', e.by ? 1.9 : e.kr ? 1.35 : .95, e.by ? 1.15 : .7); kivil(d.x, d.h * d.by * .5, d.z, e.by ? 34 : e.kr ? 8 : 3, e.by ? senC : '#7feaff', 2.4, e.by ? 4 : 2.4); if (e.by) { hal(d.x, d.z, 2.2, senC, .5); sars = Math.max(sars, .12); } }; if (e.by) { bek.push({ t: .16, f }); ses?.gok(); } else { f(); ses?.vur(0, e.kr); } }
   else if (e.k === 'iyi') { yaz(d, '+' + kis(e.v), '#8affa0', .8, .8); kivil(d.x, .3, d.z, 3, '#8affa0', -1.5, .8); } else if (e.k === 'dot') { yaz(d, kis(e.v), DR[e.r] || '#ff9a4a', .68, .6); kivil(d.x, d.h * .4, d.z, 2, DR[e.r] || '#ff9a4a', -1, .7); }

@@ -1,5 +1,6 @@
 // Savaş motoru: görselden bağımsız. Olaylar ol[] dizisine yazılır, sahne onları oynatır.
-import { YENER, RB } from './veri.js?v=8';
+import { YENER, RB } from './veri.js?v=9';
+export const ACIK = 1.8; // düşman becerisini kullanınca bu kadar saniye açık verir; elle dokunuş üç kat vurur
 export class Savas {
   constructor(a, b, kural = '', rnd = Math.random) { this.r = rnd; this.kural = kural; this.t = 0; this.bitti = 0; this.ol = []; this.oto = true; this.sure = kural === 'karasu' ? 90 : 45; this.dokT = 0; this.u = [...a.map((u, i) => this.kur(u, 0, i)), ...b.map((u, i) => this.kur(u, 1, i))];
     for (const u of this.u) { const au = u.p.aura; if (au) for (const d of this.u) if (d.y === u.y) for (const s in au) s === 'en' ? d.enh += au.en : s === 'zirh' || s === 'dir' ? d.a[s] += au[s] : s === 'can' ? (d.max = d.hp = d.max * (1 + au.can)) : d.ap[s] = (d.ap[s] || 0) + au[s]; }
@@ -34,13 +35,13 @@ export class Savas {
         else if (k === 'dot' || k === 'hot') { d.dots = d.dots.filter(b => !(b.u === u && b.k === k && b.r === e.r)); d.dots.push({ k, u, t: e.d, r: e.r, v: this.st(u, e.o || 'bg') * e.x * (k === 'dot' && d.y ? (this.kural === 'fiz' && e.o === 'bg' || this.kural === 'buyu' && e.o === 'sg' ? .25 : this.kural === 'suru' ? (t === 'hepsi' ? 3 : .5) : 1) : 1) }); } else if (k === 'enerji') d.en += e.v; else if (k === 'kis') { d.kis = e.d; this.ol.push({ k: 'kis', d }); } }
     }
   }
-  beceri(u) { u.en = 0; this.ol.push({ k: 'beceri', u }); this.uygula(u, u.b); u.tt = Math.max(u.tt, .7); }
-  dokun(v, kr, by) { const d = this.u.find(u => u.y && u.hp > 0); if (!d || this.bitti) return 0; if (d.kab > 0) { d.kab -= .34; v *= .03; if (d.kab <= 0) { d.kab = 0; d.kabt = 6; this.ol.push({ k: 'kirildi', d }); } } else if (d.kabM) v *= 1.8; if (kr) v *= 2.5; this.ol.push({ k: 'dokun', d, v, kr, by }); this.dokT += this.hasar(d, v); return v; }
+  beceri(u) { u.en = 0; if (u.y) u.acik = ACIK; this.ol.push({ k: 'beceri', u }); this.uygula(u, u.b); u.tt = Math.max(u.tt, .7); }
+  dokun(v, kr, by, el) { const d = this.u.find(u => u.y && u.hp > 0); if (!d || this.bitti) return 0; if (d.kab > 0) { d.kab -= .34; v *= .03; if (d.kab <= 0) { d.kab = 0; d.kabt = 6; this.ol.push({ k: 'kirildi', d }); } } else if (d.kabM) v *= 1.8; if (el && d.acik > 0) v *= 3; if (kr) v *= 2.5; this.ol.push({ k: 'dokun', d, v, kr, by }); this.dokT += this.hasar(d, v); return v; }
   hazir(u) { return u.en >= 100 && u.hp > 0 && u.ser <= 0; }
   adim(dt) {
     if (this.bitti) return; this.t += dt; const sn = Math.floor(this.t) !== Math.floor(this.t - dt), fz = this.t > 30 && this.kural !== 'karasu' ? 1 + (this.t - 30) * .06 : 1;
     for (const u of this.u) { if (u.hp <= 0) continue;
-      u.kis = Math.max(0, (u.kis || 0) - dt); if (u.kalt > 0 && (u.kalt -= dt) <= 0) u.kal = 0; for (const b of u.bf) b.t -= dt; if (u.bf.some(b => b.t <= 0)) u.bf = u.bf.filter(b => b.t > 0); if (u.kabt > 0 && (u.kabt -= dt) <= 0 && u.kabM) { u.kab = Math.round(u.kabM * .7); this.ol.push({ k: 'kabuk', d: u }); }
+      u.kis = Math.max(0, (u.kis || 0) - dt); if (u.acik > 0) u.acik -= dt; if (u.kalt > 0 && (u.kalt -= dt) <= 0) u.kal = 0; for (const b of u.bf) b.t -= dt; if (u.bf.some(b => b.t <= 0)) u.bf = u.bf.filter(b => b.t > 0); if (u.kabt > 0 && (u.kabt -= dt) <= 0 && u.kabM) { u.kab = Math.round(u.kabM * .7); this.ol.push({ k: 'kabuk', d: u }); }
       if (sn) { if (u.p.yen) this.iyi(u, u, u.max * u.p.yen); for (const d of u.dots) { d.t--; if (d.k === 'hot') this.iyi(d.u, u, d.v); else { this.ol.push({ k: 'dot', d: u, v: d.v, r: d.r }); this.hasar(u, d.v, d.u); } if (u.hp <= 0) break; } u.dots = u.dots.filter(d => d.t > 0); if (u.hp > 0 && !u.y && this.kural === 'karasu') { const v = u.max * .08; this.ol.push({ k: 'dot', d: u, v, r: 'su' }); this.hasar(u, v); } if (u.hp <= 0) continue; }
       if (u.ser > 0) { u.ser -= dt; continue; } u.en = Math.min(100, u.en + (5 + u.enh) * dt); u.tt -= dt * this.st(u, 'sh') / 1.5;
       if (u.en >= 100 && u.tt < .5 && (u.y || this.oto)) { this.beceri(u); continue; }

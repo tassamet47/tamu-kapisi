@@ -1,6 +1,6 @@
 // Oyun durumu ve ekonomi. DOM'a dokunmaz; node ile de çalışır.
-import { K, D, BOSS, BOLUM, ZINDAN, RB, NAD, KATIL, STAT } from './veri.js?v=8';
-import { Savas, anaGuc } from './savas.js?v=8';
+import { K, D, BOSS, BOLUM, ZINDAN, RB, NAD, KATIL, STAT } from './veri.js?v=9';
+import { Savas, anaGuc } from './savas.js?v=9';
 export const A = { can: 3.6, vur: 1.5, zin: { suru: [1.3, 1], fiz: [1.1, 1], buyu: [1, 1], kabuk: [.7, .8], karasu: [1.9, .3] }, sev: 1.058, dus: 1.076, dusT: .5, odul: 1.05, mal: 1.08, malA: 26, malO: 9, altin: 24, ozut: 9, yil: .13, esya: .55, dMax: 12 * 3600, tur: 24 };
 export const CARP = { f: () => 1 }; // albüm sayfaları ve etkinlik haftası altını artırır
 export const YERLER = ['hikaye', ...Object.keys(ZINDAN)];
